@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: Copyright (c) 2026, NVIDIA CORPORATION & AFFILIATES. All
 SPDX-License-Identifier: Apache-2.0
 -->
 
-<!-- Keep this page aligned with README.md. Package-page differences: absolute links, registry links for adapters, and installation commands. -->
+<!-- Keep this page aligned with README.md. Package-page differences: absolute links, registry links for adapters, installation commands, and a brief Learn More section in place of Extensibility, Documentation, and Roadmap. -->
 
 # NVIDIA NeMo Fabric
 
@@ -84,31 +84,6 @@ NeMo Fabric connects supported agent harnesses to benchmarking, training, and de
 
 Refer to the [ecosystem guide](https://github.com/NVIDIA/NeMo-Fabric/blob/main/docs/about-nemo-fabric/ecosystem.mdx) for integration status and details.
 
-## Extensibility
+## Learn More
 
-Integrate with NeMo Fabric as a consumer or an agent harness:
-
-- **Consumer integration:** Use the Python SDK to run supported agent harnesses from your application, evaluation system, or rollout platform. Start with the [consumer integration guide](https://github.com/NVIDIA/NeMo-Fabric/blob/main/docs/integrations/consumer/overview.mdx).
-- **Harness integration:** Build an adapter to make your harness, custom agent, or remote service available through NeMo Fabric’s common execution interface. Start with the [adapter contract](https://github.com/NVIDIA/NeMo-Fabric/blob/main/docs/adapter-contract/README.md) and [adapter examples](https://github.com/NVIDIA/NeMo-Fabric/blob/main/docs/adapter-contract/examples.md).
-
-[Integration skills](https://github.com/NVIDIA/NeMo-Fabric/blob/main/skills/README.md) provide coding-agent guidance for both paths.
-
-## Documentation
-
-- **[Overview](https://github.com/NVIDIA/NeMo-Fabric/blob/main/docs/about-nemo-fabric/overview.mdx):** Understand the execution model and key concepts.
-- **[Quickstart](https://github.com/NVIDIA/NeMo-Fabric/blob/main/docs/getting-started/quickstart.mdx):** Run your first agent.
-- **[Consumer integrations](https://github.com/NVIDIA/NeMo-Fabric/blob/main/docs/integrations/consumer/overview.mdx):** Use NeMo Fabric from applications, evaluation systems, and rollout platforms.
-- **[Supported harnesses](https://github.com/NVIDIA/NeMo-Fabric/blob/main/adapters/README.md):** Configure and run agent harnesses already integrated with NeMo Fabric.
-- **[Harness integrations](https://github.com/NVIDIA/NeMo-Fabric/blob/main/docs/adapter-contract/README.md):** Make your harness or custom agent available through NeMo Fabric.
-- **[Contribution guide](https://github.com/NVIDIA/NeMo-Fabric/blob/main/CONTRIBUTING.md):** Build, test, and contribute to NeMo Fabric.
-
-## Roadmap
-
-Planned areas of development include:
-
-- **Task visibility and control:** Monitor agent progress, guide ongoing work, and manage pauses, approvals, and continuation.
-- **Extensible agents and subagents:** Extend custom tools, skills, and middleware to support richer agent workflows and delegation.
-- **Execution observability:** Provide connected run histories, traces, diagnostics, and retained evidence across successful and failed executions.
-- **Usage, cost, and comparison:** Standardize model-usage accounting, add transparent cost estimates, and enable meaningful comparisons across task attempts.
-- **Broader agent coverage:** Expand supported agents and evaluation workflows, including NOOA Atom and Goose.
-- **Simpler integration and setup:** Improve onboarding, configuration validation, and adapter environment setup.
+Refer to the [NeMo Fabric documentation](https://docs.nvidia.com/nemo/fabric) for installation, configuration, and usage guidance. Find source code, examples, and contribution instructions in the [GitHub repository](https://github.com/NVIDIA/NeMo-Fabric).
