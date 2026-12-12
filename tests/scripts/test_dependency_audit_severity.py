@@ -77,6 +77,49 @@ def test_unrated_is_reported_without_inventing_a_low_rating(monkeypatch):
     assert audits.severity("RUSTSEC-test", []) == "UNRATED"
 
 
+@pytest.mark.parametrize(
+    "name,ecosystem,expected",
+    [
+        ("example-pkg", "PyPI", "HIGH"),
+        ("Example.Pkg", "PyPI", "HIGH"),
+        ("other", "PyPI", "LOW"),
+        ("example-pkg", "crates.io", "UNRATED"),
+    ],
+)
+def test_package_scoped_scores_do_not_disappear_or_cross_package_boundaries(
+    monkeypatch, name, ecosystem, expected
+):
+    monkeypatch.setattr(
+        audits,
+        "advisory",
+        Mock(
+            return_value={
+                "affected": [
+                    {
+                        "package": {"name": "example_pkg", "ecosystem": "PyPI"},
+                        "severity": [
+                            {
+                                "type": "CVSS_V3",
+                                "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+                            }
+                        ],
+                    },
+                    {
+                        "package": {"name": "other", "ecosystem": "PyPI"},
+                        "severity": [
+                            {
+                                "type": "CVSS_V3",
+                                "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N",
+                            }
+                        ],
+                    },
+                ],
+            }
+        ),
+    )
+    assert audits.severity("GHSA-test", [], name, ecosystem) == expected
+
+
 @pytest.mark.parametrize("advisory_id", sorted(audits.CRITICAL_ADVISORIES))
 def test_known_critical_orjson_advisories_cannot_bypass_missing_ratings(
     monkeypatch, advisory_id

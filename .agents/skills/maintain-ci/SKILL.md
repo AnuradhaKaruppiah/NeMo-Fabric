@@ -86,7 +86,8 @@ and cargo-deny 0.19.1, pinned in `ci_check.yml`, then apply
 High and Critical ratings fail by default. Scanner errors, malformed output and
 severity lookup failures also fail. Lower ratings and unrated advisories remain
 visible without blocking. Published OSV/GitHub ratings take precedence; records
-without a rating use CVSS v3 base scores. Scored formats without a supported
+without a rating use CVSS v3 base scores, including package-scoped scores for
+the matched package/ecosystem. Scored formats without a supported
 rating/calculator fail instead of being silently skipped. The disclosed orjson
 critical-priority CVEs explicitly block even without a published severity.
 No advisory is hidden and no ignored-advisory list is added.

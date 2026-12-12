@@ -9,6 +9,7 @@ import argparse
 from functools import lru_cache
 import json
 import math
+import re
 import subprocess
 import sys
 from urllib.error import HTTPError
@@ -78,7 +79,40 @@ def advisory(advisory_id: str) -> dict | None:
     return record
 
 
-def severity(advisory_id: str, aliases: list[str]) -> str:
+def score_rating(scores: list[dict]) -> str:
+    # Unknown scored formats are errors, rather than silently dropping findings.
+    score = max(cvss3_score(s["score"]) for s in scores)
+    return (
+        "CRITICAL"
+        if score >= 9
+        else "HIGH"
+        if score >= 7
+        else "MODERATE"
+        if score >= 4
+        else "LOW"
+    )
+
+
+def package_scores(record: dict, name: str | None, ecosystem: str | None) -> list[dict]:
+    def normalized(value: str) -> str:
+        return re.sub(r"[-_.]+", "-", value).lower() if ecosystem == "PyPI" else value
+
+    return [
+        score
+        for affected in record.get("affected", [])
+        if affected.get("package", {}).get("ecosystem") == ecosystem
+        and name is not None
+        and normalized(affected["package"]["name"]) == normalized(name)
+        for score in affected.get("severity", [])
+    ]
+
+
+def severity(
+    advisory_id: str,
+    aliases: list[str],
+    name: str | None = None,
+    ecosystem: str | None = None,
+) -> str:
     if CRITICAL_ADVISORIES.intersection([advisory_id, *aliases]):
         return "CRITICAL"
     record = advisory(advisory_id)
@@ -86,6 +120,9 @@ def severity(advisory_id: str, aliases: list[str]) -> str:
         raise ValueError(f"Severity metadata unavailable for {advisory_id}")
     if CRITICAL_ADVISORIES.intersection(record.get("aliases", [])):
         return "CRITICAL"
+    scoped = package_scores(record, name, ecosystem)
+    if scoped:
+        return score_rating(scoped)
     records = [record]
     rating = record.get("database_specific", {}).get("severity")
     if rating is not None and rating not in RATINGS | {"UNKNOWN"}:
@@ -98,23 +135,16 @@ def severity(advisory_id: str, aliases: list[str]) -> str:
             other = advisory(alias)
             if other is not None:
                 records.append(other)
+                scoped = package_scores(other, name, ecosystem)
+                if scoped:
+                    return score_rating(scoped)
                 rating = other.get("database_specific", {}).get("severity")
                 if rating in RATINGS:
                     return rating
     scores = [s for r in records for s in r.get("severity", [])]
     if not scores:
         return "UNRATED"
-    # Unknown scored formats are errors, rather than silently dropping findings.
-    score = max(cvss3_score(s["score"]) for s in scores)
-    return (
-        "CRITICAL"
-        if score >= 9
-        else "HIGH"
-        if score >= 7
-        else "MODERATE"
-        if score >= 4
-        else "LOW"
-    )
+    return score_rating(scores)
 
 
 def scan(command: list[str], ecosystem: str) -> list[dict]:
@@ -153,7 +183,12 @@ def check(command: list[str], ecosystem: str) -> int:
     for finding in scan(command, ecosystem):
         item = finding if ecosystem == "python" else finding["advisory"]
         package = finding["dependency"] if ecosystem == "python" else finding["package"]
-        rating = severity(item["id"], item.get("aliases", []))
+        rating = severity(
+            item["id"],
+            item.get("aliases", []),
+            package["name"],
+            "PyPI" if ecosystem == "python" else "crates.io",
+        )
         print(
             f"{rating}: {package['name']} {package['version']}: {item['id']}",
             flush=True,
