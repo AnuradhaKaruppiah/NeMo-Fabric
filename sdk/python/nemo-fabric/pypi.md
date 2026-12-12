@@ -85,4 +85,5 @@ Refer to the [ecosystem guide](https://github.com/NVIDIA/NeMo-Fabric/blob/main/d
 
 ## Learn More
 
-Refer to the [NeMo Fabric documentation](https://docs.nvidia.com/nemo/fabric) for installation, configuration, and usage guidance. Find source code, examples, and contribution instructions in the [GitHub repository](https://github.com/NVIDIA/NeMo-Fabric).
+- Refer to the [NeMo Fabric documentation](https://docs.nvidia.com/nemo/fabric) for installation, configuration, and usage guidance.
+- Find source code, examples, and contribution instructions in the [GitHub repository](https://github.com/NVIDIA/NeMo-Fabric).
